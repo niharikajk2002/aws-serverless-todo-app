@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Environment Variables
+.env
+
+# Python Virtual Environment
+venv/
+.venv/
+
+# Logs
+*.log
+
+# AWS Credentials
+.aws/
+
+# Temporary Files
+*.tmp

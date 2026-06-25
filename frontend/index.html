@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Serverless To-Do App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #60a5fa, transparent 30%),
+                radial-gradient(circle at bottom right, #a78bfa, transparent 30%),
+                linear-gradient(135deg, #0f172a, #1e293b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 720px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            animation: popIn 0.7s ease;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 8px 0;
+            font-size: 34px;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 22px;
+            padding: 24px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.25s ease;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.18);
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            color: white;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            padding: 15px 22px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .count {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .task-card {
+            background: white;
+            margin-top: 14px;
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            animation: fadeIn 0.35s ease;
+            transition: 0.25s ease;
+        }
+
+        .task-card:hover {
+            transform: translateX(6px) scale(1.01);
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+        }
+
+        .task-text {
+            color: #334155;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn {
+            background: #f59e0b;
+            padding: 10px 13px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            padding: 10px 13px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 18px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 18px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                flex-direction: column;
+            }
+
+            .task-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .button-row {
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="badge">AWS Serverless Project</div>
+        <h1>☁️ Serverless To-Do App</h1>
+        <p class="subtitle">Powered by AWS Lambda, API Gateway, and DynamoDB</p>
+    </div>
+
+    <div class="card">
+        <div class="input-row">
+            <input type="text" id="taskInput" placeholder="What do you need to do today?">
+            <button class="add-btn" onclick="addTask()">+ Add Task</button>
+        </div>
+
+        <div class="section-title">
+            <h2>Saved Tasks</h2>
+            <span class="count" id="taskCount">0 tasks</span>
+        </div>
+
+        <div id="taskList"></div>
+    </div>
+
+    <div class="footer">
+        Full CRUD cloud app: Create • Read • Update • Delete
+    </div>
+</div>
+
+<script>
+const API_URL = "https://g0qf5zl4di.execute-api.us-east-1.amazonaws.com/prod/tasks";
+
+async function addTask() {
+    const task = document.getElementById("taskInput").value;
+
+    if (task.trim() === "") {
+        alert("Please enter a task");
+        return;
+    }
+
+    await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: task })
+    });
+
+    document.getElementById("taskInput").value = "";
+    loadTasks();
+}
+
+async function loadTasks() {
+    const response = await fetch(API_URL);
+    const tasks = await response.json();
+
+    const taskList = document.getElementById("taskList");
+    const taskCount = document.getElementById("taskCount");
+
+    taskList.innerHTML = "";
+    taskCount.textContent = `${tasks.length} task${tasks.length !== 1 ? "s" : ""}`;
+
+    if (tasks.length === 0) {
+        taskList.innerHTML = `<div class="empty-message">No tasks yet. Add your first task above.</div>`;
+        return;
+    }
+
+    tasks.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "task-card";
+
+        div.innerHTML = `
+            <div class="task-left">
+                <span class="dot"></span>
+                <span class="task-text">${item.task}</span>
+            </div>
+            <div class="button-row">
+                <button class="edit-btn" onclick="editTask('${item.taskId}', '${item.task.replace(/'/g, "\\'")}')">Edit</button>
+                <button class="delete-btn" onclick="deleteTask('${item.taskId}')">Delete</button>
+            </div>
+        `;
+
+        taskList.appendChild(div);
+    });
+}
+
+function editTask(taskId, oldTask) {
+    const newTask = prompt("Edit your task:", oldTask);
+
+    if (newTask === null || newTask.trim() === "") {
+        return;
+    }
+
+    updateTask(taskId, newTask);
+}
+
+async function updateTask(taskId, newTask) {
+    await fetch(`${API_URL}/${taskId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: newTask })
+    });
+
+    loadTasks();
+}
+
+async function deleteTask(taskId) {
+    await fetch(`${API_URL}/${taskId}`, {
+        method: "DELETE"
+    });
+
+    loadTasks();
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
